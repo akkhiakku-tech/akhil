@@ -1,0 +1,3925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Allahabad High Court - Criminal Bail Management System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1e3c72;
+            --secondary-color: #2a5298;
+            --accent-color: #ffd700;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --dark-color: #2c3e50;
+            --light-bg: #f8f9fa;
+            --shadow: 0 8px 32px rgba(0,0,0,0.1);
+            --hover-shadow: 0 12px 48px rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            animation: gradientShift 15s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 35px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .emblem {
+            font-size: 56px;
+            margin-bottom: 15px;
+            animation: bounce 2s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header h2 {
+            font-size: 22px;
+            font-weight: 400;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.85;
+            margin-top: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .top-bar {
+            background: linear-gradient(90deg, var(--dark-color) 0%, var(--primary-color) 100%);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .quick-stats {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .quick-stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .quick-stat-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .quick-stat-icon {
+            font-size: 24px;
+        }
+
+        .quick-stat-info span {
+            display: block;
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .quick-stat-info strong {
+            font-size: 18px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: var(--light-bg);
+            border-bottom: 3px solid var(--accent-color);
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-width: 140px;
+            padding: 18px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #495057;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            position: relative;
+        }
+
+        .nav-tab::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: var(--primary-color);
+            transition: width 0.3s;
+        }
+
+        .nav-tab:hover {
+            background: rgba(30, 60, 114, 0.05);
+        }
+
+        .nav-tab:hover::after {
+            width: 100%;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: var(--primary-color);
+        }
+
+        .nav-tab.active::after {
+            width: 100%;
+        }
+
+        .content {
+            padding: 35px;
+            min-height: 500px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .card:hover {
+            box-shadow: var(--hover-shadow);
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light-bg);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        label .required {
+            color: var(--danger-color);
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+            background: white;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+            transform: translateY(-1px);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: #000;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .search-box input,
+        .search-box select {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+
+        .stat-card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card h3 {
+            font-size: 42px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .stat-card p {
+            font-size: 15px;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-pending { background: #ffc107; color: #000; }
+        .badge-granted { background: #28a745; color: white; }
+        .badge-rejected { background: #dc3545; color: white; }
+        .badge-disposed { background: #6c757d; color: white; }
+        .badge-inward { background: #28a745; color: white; }
+        .badge-outward { background: #17a2b8; color: white; }
+        .badge-urgent { background: #dc3545; color: white; }
+        .badge-normal { background: #17a2b8; color: white; }
+        .badge-low { background: #6c757d; color: white; }
+
+        .alert {
+            padding: 16px 24px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: none;
+            animation: slideDown 0.4s ease-out;
+            font-weight: 500;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert.show {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.75);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 35px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+            animation: scaleIn 0.3s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--light-bg);
+        }
+
+        .modal-header h2 {
+            color: var(--primary-color);
+            font-size: 24px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            color: #666;
+            line-height: 1;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+
+        .close-btn:hover {
+            background: var(--light-bg);
+            color: var(--danger-color);
+            transform: rotate(90deg);
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 20px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .detail-label {
+            font-weight: 700;
+            color: #495057;
+        }
+
+        .detail-value {
+            color: #212529;
+        }
+
+        .priority-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            color: #6c757d;
+            font-size: 16px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 4px solid var(--info-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .info-box h4 {
+            color: var(--info-color);
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffecb5 100%);
+            border-left: 4px solid var(--warning-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .officer-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .officer-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid var(--light-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .officer-item:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .location-card {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 4px solid;
+            transition: all 0.3s;
+        }
+
+        .location-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .nav-tabs, .btn, .search-box, .top-bar {
+                display: none !important;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .search-box input,
+            .search-box select {
+                width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tab {
+                padding: 14px 12px;
+                font-size: 13px;
+                min-width: 120px;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .quick-stats {
+                width: 100%;
+            }
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="emblem">⚖️</div>
+            <h1>Allahabad High Court</h1>
+            <h2>Criminal Bail Section - Advanced Management System</h2>
+            <p>Court Complex, Allahabad - Secure Intranet Portal</p>
+        </div>
+
+        <div class="top-bar">
+            <div class="quick-stats" id="topStats">
+                <!-- Will be populated by JavaScript -->
+            </div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <div style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.1); padding: 8px 15px; border-radius: 8px;">
+                    <span style="font-size: 24px;">👤</span>
+                    <div>
+                        <div style="font-size: 13px; opacity: 0.8;">Logged in as</div>
+                        <div style="font-weight: 700;" id="currentUserName">User</div>
+                    </div>
+                </div>
+                <button onclick="logout()" style="background: rgba(220, 53, 69, 0.9); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s;">
+                    🚪 Logout
+                </button>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+            <button class="nav-tab" onclick="switchTab('add')">➕ Add Case</button>
+            <button class="nav-tab" onclick="switchTab('search')">🔍 Search</button>
+            <button class="nav-tab" onclick="switchTab('movement')">📁 File Movement</button>
+            <button class="nav-tab" onclick="switchTab('notice')">📨 Notice & Compliance</button>
+            <button class="nav-tab" onclick="switchTab('officers')">👥 Officers</button>
+            <button class="nav-tab" onclick="switchTab('email')">✉️ Send Email</button>
+            <button class="nav-tab" onclick="switchTab('inbox')">📥 Email Inbox</button>
+            <button class="nav-tab" onclick="switchTab('dailyReport')">📋 Daily Report</button>
+            <button class="nav-tab" onclick="switchTab('reports')">📈 Reports</button>
+        </div>
+
+        <div class="content">
+            <div id="alert" class="alert"></div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="card-header">
+                    <h2 class="card-title">📊 Dashboard Overview</h2>
+                </div>
+                <div class="stats-grid" id="statsGrid"></div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">⏰ Upcoming Hearings (Next 7 Days)</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Hearing Date</th>
+                                    <th>Case No.</th>
+                                    <th>Applicant</th>
+                                    <th>Bench</th>
+                                    <th>Priority</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="upcomingHearingsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">🆕 Recent Cases</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Case No.</th>
+                                    <th>Applicant</th>
+                                    <th>FIR No.</th>
+                                    <th>Filing Date</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentCasesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Case Tab -->
+            <div id="add" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">➕ Add New Criminal Bail Case</h2>
+                    </div>
+                    <form id="addCaseForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Bail Application No. <span class="required">*</span></label>
+                                <input type="text" id="caseNo" required placeholder="e.g., BA-12345/2024">
+                            </div>
+                            <div class="form-group">
+                                <label>Filing Date <span class="required">*</span></label>
+                                <input type="date" id="filingDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Priority Level <span class="required">*</span></label>
+                                <select id="priority" required>
+                                    <option value="Normal">Normal</option>
+                                    <option value="Urgent">Urgent</option>
+                                    <option value="Low">Low Priority</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Applicant Name <span class="required">*</span></label>
+                                <input type="text" id="applicantName" required placeholder="Full name">
+                            </div>
+                            <div class="form-group">
+                                <label>Father's/Husband's Name</label>
+                                <input type="text" id="applicantFather" placeholder="Father's/Husband's name">
+                            </div>
+                            <div class="form-group">
+                                <label>Advocate Name</label>
+                                <input type="text" id="advocateName" placeholder="Counsel for applicant">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>FIR Number <span class="required">*</span></label>
+                                <input type="text" id="firNo" required placeholder="e.g., 123/2024">
+                            </div>
+                            <div class="form-group">
+                                <label>Police Station <span class="required">*</span></label>
+                                <input type="text" id="policeStation" required placeholder="Police station name">
+                            </div>
+                            <div class="form-group">
+                                <label>District <span class="required">*</span></label>
+                                <input type="text" id="district" required placeholder="District name">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Sections of IPC/BNS <span class="required">*</span></label>
+                                <input type="text" id="sections" required placeholder="e.g., 302, 307, 120B IPC">
+                            </div>
+                            <div class="form-group">
+                                <label>Case Status <span class="required">*</span></label>
+                                <select id="status" required>
+                                    <option value="">Select Status</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Granted">Granted</option>
+                                    <option value="Rejected">Rejected</option>
+                                    <option value="Disposed">Disposed</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Receiving Officer <span class="required">*</span></label>
+                                <select id="receivingOfficer" required>
+                                    <option value="">Select Officer</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Next Hearing Date</label>
+                                <input type="date" id="nextHearing">
+                            </div>
+                            <div class="form-group">
+                                <label>Bench</label>
+                                <input type="text" id="bench" placeholder="e.g., Hon'ble Justice XYZ">
+                            </div>
+                        </div>
+
+                        <h3 style="color: var(--primary-color); margin: 25px 0 20px; font-size: 18px; border-bottom: 2px solid var(--light-bg); padding-bottom: 10px;">📋 Notice & Compliance</h3>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Notice Served</label>
+                                <select id="noticeServed">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="Pending">Pending</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Notice Served Date</label>
+                                <input type="date" id="noticeServedDate">
+                            </div>
+                            <div class="form-group">
+                                <label>Notice Mode</label>
+                                <select id="noticeMode">
+                                    <option value="">Select Mode</option>
+                                    <option value="By Hand">By Hand</option>
+                                    <option value="By Post">By Post</option>
+                                    <option value="Email">Email</option>
+                                    <option value="Court Notice">Court Notice</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Compliance Status</label>
+                                <select id="complianceStatus">
+                                    <option value="Not Required">Not Required</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Partial">Partial</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Compliance Date</label>
+                                <input type="date" id="complianceDate">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Compliance Details</label>
+                            <textarea id="complianceDetails" placeholder="Details of compliance requirements and status"></textarea>
+                        </div>
+
+                        <h3 style="color: var(--primary-color); margin: 25px 0 20px; font-size: 18px; border-bottom: 2px solid var(--light-bg); padding-bottom: 10px;">📄 Affidavits</h3>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Affidavit Filed</label>
+                                <select id="affidavitFiled">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Affidavit Date</label>
+                                <input type="date" id="affidavitDate">
+                            </div>
+                            <div class="form-group">
+                                <label>Number of Affidavits</label>
+                                <input type="number" id="affidavitCount" min="0" placeholder="0">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Affidavit Details</label>
+                            <textarea id="affidavitDetails" placeholder="Details of affidavits filed (type, purpose, sworn by)"></textarea>
+                        </div>
+
+                        <h3 style="color: var(--primary-color); margin: 25px 0 20px; font-size: 18px; border-bottom: 2px solid var(--light-bg); padding-bottom: 10px;">📝 Case Details</h3>
+
+                        <div class="form-group">
+                            <label>Case Details/Remarks</label>
+                            <textarea id="remarks" placeholder="Brief description of the case, facts, and important remarks"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Email for Notifications</label>
+                                <input type="email" id="notificationEmail" placeholder="advocate@example.com">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">💾 Save Case</button>
+                            <button type="reset" class="btn btn-secondary">🔄 Reset Form</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Search Tab -->
+            <div id="search" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">🔍 Search & View Cases</h2>
+                    </div>
+                    
+                    <div class="search-box">
+                        <input type="text" id="searchQuery" placeholder="🔍 Search by Case No, Applicant, FIR, or Police Station...">
+                        <select id="filterStatus">
+                            <option value="">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Granted">Granted</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Disposed">Disposed</option>
+                        </select>
+                        <select id="filterPriority">
+                            <option value="">All Priorities</option>
+                            <option value="Urgent">Urgent</option>
+                            <option value="Normal">Normal</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <button class="btn btn-info" onclick="searchCases()">Search</button>
+                        <button class="btn btn-secondary" onclick="clearSearch()">Clear</button>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <button class="btn btn-success" onclick="exportToCSV()">📥 Export to CSV</button>
+                        <button class="btn btn-success" onclick="exportToExcel()">📊 Export to Excel</button>
+                        <button class="btn btn-info" onclick="printTable()">🖨️ Print</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="searchResultsTable">
+                            <thead>
+                                <tr>
+                                    <th>Case No.</th>
+                                    <th>Applicant</th>
+                                    <th>FIR No.</th>
+                                    <th>Police Station</th>
+                                    <th>Sections</th>
+                                    <th>Officer</th>
+                                    <th>Filing Date</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="searchResultsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- File Movement Tab -->
+            <div id="movement" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📁 File Movement Registry</h2>
+                    </div>
+
+                    <form id="movementForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Movement Type <span class="required">*</span></label>
+                                <select id="movementType" required onchange="toggleMovementFields()">
+                                    <option value="">Select Type</option>
+                                    <option value="Inward">📥 Inward (Receiving)</option>
+                                    <option value="Outward">📤 Outward (Sending)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Case Number <span class="required">*</span></label>
+                                <select id="movementCaseNo" required>
+                                    <option value="">Select Case</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Date <span class="required">*</span></label>
+                                <input type="date" id="movementDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Time <span class="required">*</span></label>
+                                <input type="time" id="movementTime" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Handling Officer <span class="required">*</span></label>
+                                <select id="movementOfficer" required>
+                                    <option value="">Select Officer</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row" id="inwardFields" style="display: none;">
+                            <div class="form-group">
+                                <label>Received From <span class="required">*</span></label>
+                                <input type="text" id="receivedFrom" placeholder="Registry, Judge Chamber, District Court, etc.">
+                            </div>
+                        </div>
+
+                        <div class="form-row" id="outwardFields" style="display: none;">
+                            <div class="form-group">
+                                <label>Sent To <span class="required">*</span></label>
+                                <input type="text" id="sentTo" placeholder="Registry, Judge Chamber, District Court, etc.">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Purpose/Remarks <span class="required">*</span></label>
+                            <textarea id="movementPurpose" required placeholder="Purpose of movement, instructions, or remarks"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">💾 Record Movement</button>
+                            <button type="reset" class="btn btn-secondary">🔄 Reset</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="warning-box">
+                    <h4>📍 Current File Locations</h4>
+                    <div id="currentLocations"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Movement History</h3>
+                    </div>
+
+                    <div class="search-box">
+                        <input type="text" id="searchMovement" placeholder="🔍 Search movements...">
+                        <select id="filterMovementType">
+                            <option value="">All Movements</option>
+                            <option value="Inward">Inward</option>
+                            <option value="Outward">Outward</option>
+                        </select>
+                        <input type="date" id="filterMovementDate">
+                        <button class="btn btn-info" onclick="searchMovements()">Search</button>
+                        <button class="btn btn-secondary" onclick="clearMovementSearch()">Clear</button>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <button class="btn btn-success" onclick="exportMovementsToExcel()">📊 Export to Excel</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Type</th>
+                                    <th>Case No.</th>
+                                    <th>From/To</th>
+                                    <th>Officer</th>
+                                    <th>Purpose</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="movementTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notice & Compliance Tab -->
+            <div id="notice" class="tab-content">
+                <div class="stats-grid" id="noticeStats"></div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📨 Notice Status Tracker</h2>
+                    </div>
+
+                    <div class="search-box">
+                        <input type="text" id="searchNotice" placeholder="🔍 Search cases...">
+                        <select id="filterNoticeStatus">
+                            <option value="">All Notice Status</option>
+                            <option value="Yes">Served</option>
+                            <option value="No">Not Served</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                        <select id="filterComplianceStatus">
+                            <option value="">All Compliance Status</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Partial">Partial</option>
+                        </select>
+                        <button class="btn btn-info" onclick="searchNoticeCompliance()">Search</button>
+                        <button class="btn btn-secondary" onclick="clearNoticeSearch()">Clear</button>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <button class="btn btn-success" onclick="exportNoticeComplianceToExcel()">📊 Export to Excel</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Case No.</th>
+                                    <th>Applicant</th>
+                                    <th>Notice Status</th>
+                                    <th>Notice Date</th>
+                                    <th>Notice Mode</th>
+                                    <th>Compliance</th>
+                                    <th>Compliance Date</th>
+                                    <th>Affidavit</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="noticeComplianceBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📄 Affidavit Tracker</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Case No.</th>
+                                    <th>Applicant</th>
+                                    <th>Affidavit Filed</th>
+                                    <th>Filing Date</th>
+                                    <th>Count</th>
+                                    <th>Details</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="affidavitTrackerBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">⚠️ Pending Compliance Cases</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Case No.</th>
+                                    <th>Applicant</th>
+                                    <th>Status</th>
+                                    <th>Details</th>
+                                    <th>Next Hearing</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingComplianceBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Center Tab -->
+            <div id="email" class="tab-content">
+                <div class="info-box">
+                    <h4>✉️ Email Communication Center</h4>
+                    <p>Send case updates, hearing reminders, and notices to advocates and parties. Select a case and compose your email.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📧 Compose Email</h2>
+                    </div>
+
+                    <form id="emailForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Select Case <span class="required">*</span></label>
+                                <select id="emailCaseSelect" required onchange="populateEmailTemplate()">
+                                    <option value="">Select Case</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Email Template</label>
+                                <select id="emailTemplate" onchange="loadEmailTemplate()">
+                                    <option value="">Custom Email</option>
+                                    <option value="hearing_reminder">Hearing Reminder</option>
+                                    <option value="notice_served">Notice Served Notification</option>
+                                    <option value="compliance_reminder">Compliance Reminder</option>
+                                    <option value="case_update">Case Status Update</option>
+                                    <option value="affidavit_reminder">Affidavit Filing Reminder</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>To (Email Address) <span class="required">*</span></label>
+                                <input type="email" id="emailTo" required placeholder="recipient@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label>CC (Optional)</label>
+                                <input type="text" id="emailCC" placeholder="cc1@example.com, cc2@example.com">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Subject <span class="required">*</span></label>
+                            <input type="text" id="emailSubject" required placeholder="Email subject">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Message <span class="required">*</span></label>
+                            <textarea id="emailBody" required rows="12" placeholder="Type your message here..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="button" class="btn btn-primary" onclick="sendEmail()">📧 Send Email</button>
+                            <button type="button" class="btn btn-info" onclick="previewEmail()">👁️ Preview</button>
+                            <button type="reset" class="btn btn-secondary">🔄 Reset</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📋 Quick Actions</h3>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <button class="btn btn-warning" onclick="sendHearingReminders()" style="width: 100%;">
+                                ⏰ Send Hearing Reminders (Next 3 Days)
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <button class="btn btn-warning" onclick="sendComplianceReminders()" style="width: 100%;">
+                                📨 Send Compliance Reminders
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <button class="btn btn-warning" onclick="sendAffidavitReminders()" style="width: 100%;">
+                                📄 Send Affidavit Reminders
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📤 Email Log</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Case No.</th>
+                                    <th>To</th>
+                                    <th>Subject</th>
+                                    <th>Type</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="emailLogBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Inbox Tab -->
+            <div id="inbox" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📥 Email Inbox - All Communications</h2>
+                        <div>
+                            <button class="btn btn-success" onclick="refreshInbox()">🔄 Refresh</button>
+                            <button class="btn btn-info" onclick="exportEmailsToExcel()">📊 Export to Excel</button>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>📬 Email Communication Log</h4>
+                        <p>View all emails sent from the system. This includes hearing reminders, compliance notifications, and custom communications.</p>
+                    </div>
+
+                    <div class="stats-grid" id="emailStats">
+                        <!-- Email statistics will be populated here -->
+                    </div>
+
+                    <div class="search-box">
+                        <input type="text" id="searchInbox" placeholder="🔍 Search emails by case, recipient, subject...">
+                        <select id="filterEmailType">
+                            <option value="">All Types</option>
+                            <option value="hearing_reminder">Hearing Reminder</option>
+                            <option value="notice_served">Notice Served</option>
+                            <option value="compliance_reminder">Compliance Reminder</option>
+                            <option value="case_update">Case Update</option>
+                            <option value="affidavit_reminder">Affidavit Reminder</option>
+                            <option value="Custom">Custom</option>
+                        </select>
+                        <input type="date" id="filterEmailDate" placeholder="Filter by date">
+                        <button class="btn btn-info" onclick="searchInbox()">Search</button>
+                        <button class="btn btn-secondary" onclick="clearInboxSearch()">Clear</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;">
+                                        <input type="checkbox" id="selectAllEmails" onchange="toggleSelectAll()">
+                                    </th>
+                                    <th>Date & Time</th>
+                                    <th>Case No.</th>
+                                    <th>To</th>
+                                    <th>CC</th>
+                                    <th>Subject</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inboxTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div style="margin-top: 20px; display: flex; gap: 10px;">
+                        <button class="btn btn-danger" onclick="deleteSelectedEmails()">🗑️ Delete Selected</button>
+                        <button class="btn btn-warning" onclick="markAsRead()">✅ Mark as Read</button>
+                    </div>
+                </div>
+
+                <!-- Email Detail Modal -->
+                <div id="emailDetailModal" class="modal">
+                    <div class="modal-content" style="max-width: 700px;">
+                        <div class="modal-header">
+                            <h2>📧 Email Details</h2>
+                            <button class="close-btn" onclick="closeEmailDetail()">&times;</button>
+                        </div>
+                        <div id="emailDetailContent"></div>
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-primary" onclick="replyToEmail()">↩️ Reply</button>
+                            <button class="btn btn-info" onclick="forwardEmail()">➡️ Forward</button>
+                            <button class="btn btn-secondary" onclick="closeEmailDetail()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Officers Tab -->
+            <div id="officers" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">👥 Officer Management</h2>
+                    </div>
+
+                    <form id="officerForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Officer Name <span class="required">*</span></label>
+                                <input type="text" id="officerName" required placeholder="Full name">
+                            </div>
+                            <div class="form-group">
+                                <label>Designation <span class="required">*</span></label>
+                                <input type="text" id="officerDesignation" required placeholder="e.g., Section Officer, Clerk">
+                            </div>
+                            <div class="form-group">
+                                <label>Contact Number</label>
+                                <input type="text" id="officerContact" placeholder="Mobile number">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">➕ Add Officer</button>
+                            <button type="reset" class="btn btn-secondary">🔄 Reset</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Registered Officers</h3>
+                    </div>
+                    <div class="officer-list" id="officerList"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📊 Officer Workload</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Officer Name</th>
+                                    <th>Designation</th>
+                                    <th>Cases Handled</th>
+                                    <th>Files Processed</th>
+                                    <th>Contact</th>
+                                </tr>
+                            </thead>
+                            <tbody id="officerWorkloadBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Report Tab -->
+            <div id="dailyReport" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📋 Daily Date Fixed Report</h2>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>ℹ️ About Daily Report</h4>
+                        <p>Generate comprehensive daily reports showing all cases with hearings scheduled for a specific date. Perfect for cause list preparation and daily court proceedings.</p>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Select Date <span class="required">*</span></label>
+                            <input type="date" id="dailyReportDate" required>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button class="btn btn-primary" onclick="generateDailyReport()">📋 Generate Report</button>
+                            <button class="btn btn-success" onclick="exportDailyReportToExcel()">📊 Download Excel</button>
+                        </div>
+                    </div>
+
+                    <div id="dailyReportOutput">
+                        <div class="stats-grid" id="dailyReportStats"></div>
+                        <div class="table-container">
+                            <table id="dailyReportTable">
+                                <thead>
+                                    <tr>
+                                        <th>Sr. No.</th>
+                                        <th>Case No.</th>
+                                        <th>Applicant Name</th>
+                                        <th>FIR No.</th>
+                                        <th>Police Station</th>
+                                        <th>Sections</th>
+                                        <th>Advocate</th>
+                                        <th>Bench</th>
+                                        <th>Status</th>
+                                        <th>Priority</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dailyReportTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📈 Reports & Analytics</h2>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>From Date</label>
+                            <input type="date" id="reportFromDate">
+                        </div>
+                        <div class="form-group">
+                            <label>To Date</label>
+                            <input type="date" id="reportToDate">
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end; gap: 10px;">
+                            <button class="btn btn-primary" onclick="generateReport()">📊 Generate Report</button>
+                            <button class="btn btn-success" onclick="exportReportToExcel()">📥 Export Excel</button>
+                        </div>
+                    </div>
+
+                    <div id="reportOutput">
+                        <h3 style="color: var(--primary-color); margin: 30px 0 20px;">Statistical Summary</h3>
+                        <div class="stats-grid" id="reportStats"></div>
+
+                        <h3 style="color: var(--primary-color); margin: 30px 0 20px;">Detailed Breakdown</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Count</th>
+                                        <th>Percentage</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Case Details Modal -->
+    <div id="caseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Case Details</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="caseDetails"></div>
+            <div style="margin-top: 25px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="editCase()">✏️ Edit</button>
+                <button class="btn btn-danger" onclick="deleteCase()">🗑️ Delete</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentCaseId = null;
+        let currentEmailId = null;
+
+        // Authentication check
+        function checkAuth() {
+            const currentUser = sessionStorage.getItem('currentUser');
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            const user = JSON.parse(currentUser);
+            document.getElementById('currentUserName').textContent = user.name;
+            return true;
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Initialize databases
+        function initDB() {
+            if (!localStorage.getItem('bailCases')) {
+                localStorage.setItem('bailCases', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('fileMovements')) {
+                localStorage.setItem('fileMovements', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('officers')) {
+                // Add some default officers
+                const defaultOfficers = [
+                    { id: 1, name: 'Rajesh Kumar', designation: 'Section Officer', contact: '9876543210' },
+                    { id: 2, name: 'Priya Sharma', designation: 'Senior Clerk', contact: '9876543211' },
+                    { id: 3, name: 'Amit Singh', designation: 'Junior Clerk', contact: '9876543212' }
+                ];
+                localStorage.setItem('officers', JSON.stringify(defaultOfficers));
+            }
+        }
+
+        // Database functions
+        function getAllCases() {
+            return JSON.parse(localStorage.getItem('bailCases') || '[]');
+        }
+
+        function saveCases(cases) {
+            localStorage.setItem('bailCases', JSON.stringify(cases));
+        }
+
+        function getAllMovements() {
+            return JSON.parse(localStorage.getItem('fileMovements') || '[]');
+        }
+
+        function saveMovements(movements) {
+            localStorage.setItem('fileMovements', JSON.stringify(movements));
+        }
+
+        function getAllOfficers() {
+            return JSON.parse(localStorage.getItem('officers') || '[]');
+        }
+
+        function saveOfficers(officers) {
+            localStorage.setItem('officers', JSON.stringify(officers));
+        }
+
+        // Add new case
+        document.getElementById('addCaseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const caseData = {
+                id: Date.now(),
+                caseNo: document.getElementById('caseNo').value,
+                filingDate: document.getElementById('filingDate').value,
+                priority: document.getElementById('priority').value,
+                applicantName: document.getElementById('applicantName').value,
+                applicantFather: document.getElementById('applicantFather').value,
+                advocateName: document.getElementById('advocateName').value,
+                firNo: document.getElementById('firNo').value,
+                policeStation: document.getElementById('policeStation').value,
+                district: document.getElementById('district').value,
+                sections: document.getElementById('sections').value,
+                status: document.getElementById('status').value,
+                receivingOfficer: document.getElementById('receivingOfficer').value,
+                nextHearing: document.getElementById('nextHearing').value,
+                bench: document.getElementById('bench').value,
+                noticeServed: document.getElementById('noticeServed').value,
+                noticeServedDate: document.getElementById('noticeServedDate').value,
+                noticeMode: document.getElementById('noticeMode').value,
+                complianceStatus: document.getElementById('complianceStatus').value,
+                complianceDate: document.getElementById('complianceDate').value,
+                complianceDetails: document.getElementById('complianceDetails').value,
+                affidavitFiled: document.getElementById('affidavitFiled').value,
+                affidavitDate: document.getElementById('affidavitDate').value,
+                affidavitCount: document.getElementById('affidavitCount').value,
+                affidavitDetails: document.getElementById('affidavitDetails').value,
+                remarks: document.getElementById('remarks').value,
+                notificationEmail: document.getElementById('notificationEmail').value,
+                createdAt: new Date().toISOString()
+            };
+
+            const cases = getAllCases();
+            cases.push(caseData);
+            saveCases(cases);
+
+            showAlert('✅ Case added successfully!', 'success');
+            document.getElementById('addCaseForm').reset();
+            updateDashboard();
+            populateOfficerSelects();
+            
+            setTimeout(() => {
+                switchTab('search');
+                loadAllCases();
+            }, 1500);
+        });
+
+        // Officer management
+        document.getElementById('officerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const officerData = {
+                id: Date.now(),
+                name: document.getElementById('officerName').value,
+                designation: document.getElementById('officerDesignation').value,
+                contact: document.getElementById('officerContact').value
+            };
+
+            const officers = getAllOfficers();
+            officers.push(officerData);
+            saveOfficers(officers);
+
+            showAlert('✅ Officer added successfully!', 'success');
+            document.getElementById('officerForm').reset();
+            loadOfficers();
+            populateOfficerSelects();
+        });
+
+        // File movement
+        document.getElementById('movementForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const type = document.getElementById('movementType').value;
+            const movementData = {
+                id: Date.now(),
+                type: type,
+                caseNo: document.getElementById('movementCaseNo').value,
+                date: document.getElementById('movementDate').value,
+                time: document.getElementById('movementTime').value,
+                officer: document.getElementById('movementOfficer').value,
+                purpose: document.getElementById('movementPurpose').value,
+                createdAt: new Date().toISOString()
+            };
+
+            if (type === 'Inward') {
+                movementData.from = document.getElementById('receivedFrom').value;
+            } else {
+                movementData.to = document.getElementById('sentTo').value;
+            }
+
+            const movements = getAllMovements();
+            movements.push(movementData);
+            saveMovements(movements);
+
+            showAlert(`✅ ${type} movement recorded successfully!`, 'success');
+            document.getElementById('movementForm').reset();
+            setCurrentDateTime();
+            toggleMovementFields();
+            loadMovements();
+            updateCurrentLocations();
+        });
+
+        // Switch tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'dashboard') {
+                updateDashboard();
+            } else if (tabName === 'search') {
+                loadAllCases();
+            } else if (tabName === 'movement') {
+                populateMovementCaseNumbers();
+                loadMovements();
+                setCurrentDateTime();
+            } else if (tabName === 'officers') {
+                loadOfficers();
+                updateOfficerWorkload();
+            } else if (tabName === 'dailyReport') {
+                document.getElementById('dailyReportDate').valueAsDate = new Date();
+            } else if (tabName === 'notice') {
+                loadNoticeCompliance();
+            } else if (tabName === 'email') {
+                loadEmailCenter();
+            } else if (tabName === 'inbox') {
+                loadInbox();
+            }
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            const cases = getAllCases();
+            const movements = getAllMovements();
+            
+            const stats = {
+                total: cases.length,
+                pending: cases.filter(c => c.status === 'Pending').length,
+                granted: cases.filter(c => c.status === 'Granted').length,
+                rejected: cases.filter(c => c.status === 'Rejected').length,
+                urgent: cases.filter(c => c.priority === 'Urgent').length,
+                movements: movements.length
+            };
+
+            // Update top bar stats
+            document.getElementById('topStats').innerHTML = `
+                <div class="quick-stat-item">
+                    <div class="quick-stat-icon">📁</div>
+                    <div class="quick-stat-info">
+                        <span>Total Cases</span>
+                        <strong>${stats.total}</strong>
+                    </div>
+                </div>
+                <div class="quick-stat-item">
+                    <div class="quick-stat-icon">⏳</div>
+                    <div class="quick-stat-info">
+                        <span>Pending</span>
+                        <strong>${stats.pending}</strong>
+                    </div>
+                </div>
+                <div class="quick-stat-item">
+                    <div class="quick-stat-icon">🚨</div>
+                    <div class="quick-stat-info">
+                        <span>Urgent</span>
+                        <strong>${stats.urgent}</strong>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-card-content">
+                        <h3>${stats.total}</h3>
+                        <p>📁 Total Cases</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="stat-card-content">
+                        <h3>${stats.pending}</h3>
+                        <p>⏳ Pending Cases</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="stat-card-content">
+                        <h3>${stats.granted}</h3>
+                        <p>✅ Granted Cases</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                    <div class="stat-card-content">
+                        <h3>${stats.rejected}</h3>
+                        <p>❌ Rejected Cases</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);">
+                    <div class="stat-card-content">
+                        <h3>${stats.urgent}</h3>
+                        <p>🚨 Urgent Cases</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">
+                    <div class="stat-card-content">
+                        <h3>${stats.movements}</h3>
+                        <p>📤 File Movements</p>
+                    </div>
+                </div>
+            `;
+
+            // Load upcoming hearings
+            loadUpcomingHearings();
+
+            // Load recent cases
+            const recentCases = cases.slice(-10).reverse();
+            const tbody = document.getElementById('recentCasesBody');
+            
+            if (recentCases.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data">No cases found. Add a new case to get started.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = recentCases.map(c => `
+                <tr>
+                    <td><strong>${c.caseNo}</strong></td>
+                    <td>${c.applicantName}</td>
+                    <td>${c.firNo}</td>
+                    <td>${formatDate(c.filingDate)}</td>
+                    <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+                    <td><span class="badge badge-${c.priority.toLowerCase()}">${c.priority}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn btn-info" onclick="viewCase(${c.id})">👁️ View</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load upcoming hearings
+        function loadUpcomingHearings() {
+            const cases = getAllCases();
+            const today = new Date();
+            const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+            
+            const upcomingCases = cases.filter(c => {
+                if (!c.nextHearing) return false;
+                const hearingDate = new Date(c.nextHearing);
+                return hearingDate >= today && hearingDate <= nextWeek;
+            }).sort((a, b) => new Date(a.nextHearing) - new Date(b.nextHearing));
+
+            const tbody = document.getElementById('upcomingHearingsBody');
+            
+            if (upcomingCases.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">No hearings scheduled in the next 7 days.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = upcomingCases.map(c => `
+                <tr>
+                    <td><strong>${formatDate(c.nextHearing)}</strong></td>
+                    <td>${c.caseNo}</td>
+                    <td>${c.applicantName}</td>
+                    <td>${c.bench || 'N/A'}</td>
+                    <td><span class="badge badge-${c.priority.toLowerCase()}">${c.priority}</span></td>
+                    <td>
+                        <button class="action-btn btn-info" onclick="viewCase(${c.id})">👁️ View</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load all cases
+        function loadAllCases() {
+            const cases = getAllCases();
+            displayCases(cases);
+        }
+
+        // Display cases
+        function displayCases(cases) {
+            const tbody = document.getElementById('searchResultsBody');
+            
+            if (cases.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="no-data">No cases found matching your criteria.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = cases.map(c => `
+                <tr>
+                    <td><strong>${c.caseNo}</strong></td>
+                    <td>${c.applicantName}</td>
+                    <td>${c.firNo}</td>
+                    <td>${c.policeStation}</td>
+                    <td>${c.sections}</td>
+                    <td>${c.receivingOfficer || 'N/A'}</td>
+                    <td>${formatDate(c.filingDate)}</td>
+                    <td><span class="badge badge-${c.priority.toLowerCase()}">${c.priority}</span></td>
+                    <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn btn-info" onclick="viewCase(${c.id})">👁️ View</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Search cases
+        function searchCases() {
+            const query = document.getElementById('searchQuery').value.toLowerCase();
+            const statusFilter = document.getElementById('filterStatus').value;
+            const priorityFilter = document.getElementById('filterPriority').value;
+            
+            let cases = getAllCases();
+            
+            if (query) {
+                cases = cases.filter(c => 
+                    c.caseNo.toLowerCase().includes(query) ||
+                    c.applicantName.toLowerCase().includes(query) ||
+                    c.firNo.toLowerCase().includes(query) ||
+                    c.policeStation.toLowerCase().includes(query)
+                );
+            }
+            
+            if (statusFilter) {
+                cases = cases.filter(c => c.status === statusFilter);
+            }
+
+            if (priorityFilter) {
+                cases = cases.filter(c => c.priority === priorityFilter);
+            }
+            
+            displayCases(cases);
+        }
+
+        // Clear search
+        function clearSearch() {
+            document.getElementById('searchQuery').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterPriority').value = '';
+            loadAllCases();
+        }
+
+        // View case details
+        function viewCase(id) {
+            const cases = getAllCases();
+            const caseData = cases.find(c => c.id === id);
+            
+            if (!caseData) return;
+            
+            currentCaseId = id;
+            
+            const movements = getAllMovements().filter(m => m.caseNo === caseData.caseNo);
+            const movementHistory = movements.length > 0 ? `
+                <div style="margin-top: 25px; padding-top: 20px; border-top: 2px solid var(--light-bg);">
+                    <h3 style="color: var(--primary-color); margin-bottom: 15px;">📁 File Movement History</h3>
+                    ${movements.map(m => `
+                        <div class="location-card" style="border-color: ${m.type === 'Inward' ? '#28a745' : '#17a2b8'}; margin-bottom: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span class="badge badge-${m.type.toLowerCase()}">${m.type === 'Inward' ? '📥' : '📤'} ${m.type}</span>
+                                <span style="font-size: 12px; color: #666;">${formatDate(m.date)} ${m.time}</span>
+                            </div>
+                            <div style="font-size: 14px; margin-bottom: 5px;">
+                                <strong>${m.type === 'Inward' ? 'From' : 'To'}:</strong> ${m.type === 'Inward' ? m.from : m.to}
+                            </div>
+                            <div style="font-size: 14px; margin-bottom: 5px;">
+                                <strong>Officer:</strong> ${m.officer}
+                            </div>
+                            <div style="font-size: 13px; color: #666;">
+                                <strong>Purpose:</strong> ${m.purpose}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : '<div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 8px; color: #856404;">No movement history recorded.</div>';
+            
+            document.getElementById('caseDetails').innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">Case No.:</div>
+                    <div class="detail-value"><strong>${caseData.caseNo}</strong></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Priority:</div>
+                    <div class="detail-value"><span class="badge badge-${caseData.priority.toLowerCase()}">${caseData.priority}</span></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Filing Date:</div>
+                    <div class="detail-value">${formatDate(caseData.filingDate)}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Applicant Name:</div>
+                    <div class="detail-value">${caseData.applicantName}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Father's/Husband's Name:</div>
+                    <div class="detail-value">${caseData.applicantFather || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Advocate:</div>
+                    <div class="detail-value">${caseData.advocateName || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">FIR Number:</div>
+                    <div class="detail-value">${caseData.firNo}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Police Station:</div>
+                    <div class="detail-value">${caseData.policeStation}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">District:</div>
+                    <div class="detail-value">${caseData.district}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Sections:</div>
+                    <div class="detail-value">${caseData.sections}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Status:</div>
+                    <div class="detail-value"><span class="badge badge-${caseData.status.toLowerCase()}">${caseData.status}</span></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Receiving Officer:</div>
+                    <div class="detail-value">${caseData.receivingOfficer || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Next Hearing:</div>
+                    <div class="detail-value">${caseData.nextHearing ? formatDate(caseData.nextHearing) : 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Bench:</div>
+                    <div class="detail-value">${caseData.bench || 'N/A'}</div>
+                </div>
+
+                <h3 style="color: var(--primary-color); margin: 25px 0 15px; font-size: 16px;">📨 Notice & Compliance</h3>
+
+                <div class="detail-row">
+                    <div class="detail-label">Notice Served:</div>
+                    <div class="detail-value"><span class="badge badge-${caseData.noticeServed === 'Yes' ? 'granted' : caseData.noticeServed === 'Pending' ? 'pending' : 'rejected'}">${caseData.noticeServed || 'No'}</span></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Notice Served Date:</div>
+                    <div class="detail-value">${caseData.noticeServedDate ? formatDate(caseData.noticeServedDate) : 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Notice Mode:</div>
+                    <div class="detail-value">${caseData.noticeMode || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Compliance Status:</div>
+                    <div class="detail-value"><span class="badge badge-${caseData.complianceStatus === 'Completed' ? 'granted' : caseData.complianceStatus === 'Pending' ? 'pending' : 'normal'}">${caseData.complianceStatus || 'Not Required'}</span></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Compliance Date:</div>
+                    <div class="detail-value">${caseData.complianceDate ? formatDate(caseData.complianceDate) : 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Compliance Details:</div>
+                    <div class="detail-value">${caseData.complianceDetails || 'N/A'}</div>
+                </div>
+
+                <h3 style="color: var(--primary-color); margin: 25px 0 15px; font-size: 16px;">📄 Affidavits</h3>
+
+                <div class="detail-row">
+                    <div class="detail-label">Affidavit Filed:</div>
+                    <div class="detail-value"><span class="badge badge-${caseData.affidavitFiled === 'Yes' ? 'granted' : 'rejected'}">${caseData.affidavitFiled || 'No'}</span></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Affidavit Date:</div>
+                    <div class="detail-value">${caseData.affidavitDate ? formatDate(caseData.affidavitDate) : 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Number of Affidavits:</div>
+                    <div class="detail-value">${caseData.affidavitCount || '0'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Affidavit Details:</div>
+                    <div class="detail-value">${caseData.affidavitDetails || 'N/A'}</div>
+                </div>
+
+                <h3 style="color: var(--primary-color); margin: 25px 0 15px; font-size: 16px;">📝 Additional Information</h3>
+
+                <div class="detail-row">
+                    <div class="detail-label">Remarks:</div>
+                    <div class="detail-value">${caseData.remarks || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Notification Email:</div>
+                    <div class="detail-value">${caseData.notificationEmail || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Created On:</div>
+                    <div class="detail-value">${formatDateTime(caseData.createdAt)}</div>
+                </div>
+                ${movementHistory}
+            `;
+            
+            document.getElementById('caseModal').classList.add('show');
+        }
+
+        // Edit case
+        function editCase() {
+            const cases = getAllCases();
+            const caseData = cases.find(c => c.id === currentCaseId);
+            
+            if (!caseData) return;
+            
+            document.getElementById('caseNo').value = caseData.caseNo;
+            document.getElementById('filingDate').value = caseData.filingDate;
+            document.getElementById('priority').value = caseData.priority;
+            document.getElementById('applicantName').value = caseData.applicantName;
+            document.getElementById('applicantFather').value = caseData.applicantFather;
+            document.getElementById('advocateName').value = caseData.advocateName;
+            document.getElementById('firNo').value = caseData.firNo;
+            document.getElementById('policeStation').value = caseData.policeStation;
+            document.getElementById('district').value = caseData.district;
+            document.getElementById('sections').value = caseData.sections;
+            document.getElementById('status').value = caseData.status;
+            document.getElementById('receivingOfficer').value = caseData.receivingOfficer;
+            document.getElementById('nextHearing').value = caseData.nextHearing;
+            document.getElementById('bench').value = caseData.bench;
+            document.getElementById('noticeServed').value = caseData.noticeServed || 'No';
+            document.getElementById('noticeServedDate').value = caseData.noticeServedDate || '';
+            document.getElementById('noticeMode').value = caseData.noticeMode || '';
+            document.getElementById('complianceStatus').value = caseData.complianceStatus || 'Not Required';
+            document.getElementById('complianceDate').value = caseData.complianceDate || '';
+            document.getElementById('complianceDetails').value = caseData.complianceDetails || '';
+            document.getElementById('affidavitFiled').value = caseData.affidavitFiled || 'No';
+            document.getElementById('affidavitDate').value = caseData.affidavitDate || '';
+            document.getElementById('affidavitCount').value = caseData.affidavitCount || '';
+            document.getElementById('affidavitDetails').value = caseData.affidavitDetails || '';
+            document.getElementById('remarks').value = caseData.remarks;
+            document.getElementById('notificationEmail').value = caseData.notificationEmail || '';
+            
+            const updatedCases = cases.filter(c => c.id !== currentCaseId);
+            saveCases(updatedCases);
+            
+            closeModal();
+            switchTab('add');
+            showAlert('📝 Case loaded for editing. Make changes and save.', 'success');
+        }
+
+        // Delete case
+        function deleteCase() {
+            if (!confirm('⚠️ Are you sure you want to delete this case? This action cannot be undone.')) {
+                return;
+            }
+            
+            const cases = getAllCases();
+            const updatedCases = cases.filter(c => c.id !== currentCaseId);
+            saveCases(updatedCases);
+            
+            closeModal();
+            showAlert('✅ Case deleted successfully!', 'success');
+            updateDashboard();
+            loadAllCases();
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('caseModal').classList.remove('show');
+            currentCaseId = null;
+        }
+
+        // File movement functions
+        function toggleMovementFields() {
+            const type = document.getElementById('movementType').value;
+            const inwardFields = document.getElementById('inwardFields');
+            const outwardFields = document.getElementById('outwardFields');
+            
+            if (type === 'Inward') {
+                inwardFields.style.display = 'grid';
+                outwardFields.style.display = 'none';
+                document.getElementById('receivedFrom').required = true;
+                document.getElementById('sentTo').required = false;
+            } else if (type === 'Outward') {
+                outwardFields.style.display = 'grid';
+                inwardFields.style.display = 'none';
+                document.getElementById('sentTo').required = true;
+                document.getElementById('receivedFrom').required = false;
+            } else {
+                inwardFields.style.display = 'none';
+                outwardFields.style.display = 'none';
+            }
+        }
+
+        function populateMovementCaseNumbers() {
+            const cases = getAllCases();
+            const select = document.getElementById('movementCaseNo');
+            
+            select.innerHTML = '<option value="">Select Case</option>';
+            
+            cases.forEach(c => {
+                const option = document.createElement('option');
+                option.value = c.caseNo;
+                option.textContent = `${c.caseNo} - ${c.applicantName}`;
+                select.appendChild(option);
+            });
+        }
+
+        function loadMovements() {
+            const movements = getAllMovements().reverse();
+            displayMovements(movements);
+            updateCurrentLocations();
+        }
+
+        function displayMovements(movements) {
+            const tbody = document.getElementById('movementTableBody');
+            
+            if (movements.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data">No file movements recorded yet.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = movements.map(m => {
+                const location = m.type === 'Inward' ? m.from : m.to;
+                
+                return `
+                    <tr>
+                        <td><strong>${formatDate(m.date)}</strong><br><small>${m.time}</small></td>
+                        <td><span class="badge badge-${m.type.toLowerCase()}">${m.type === 'Inward' ? '📥' : '📤'} ${m.type}</span></td>
+                        <td><strong>${m.caseNo}</strong></td>
+                        <td>${location}</td>
+                        <td>${m.officer}</td>
+                        <td>${m.purpose.substring(0, 50)}${m.purpose.length > 50 ? '...' : ''}</td>
+                        <td>
+                            <button class="action-btn btn-danger" onclick="deleteMovement(${m.id})">🗑️ Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function searchMovements() {
+            const query = document.getElementById('searchMovement').value.toLowerCase();
+            const typeFilter = document.getElementById('filterMovementType').value;
+            const dateFilter = document.getElementById('filterMovementDate').value;
+            
+            let movements = getAllMovements();
+            
+            if (query) {
+                movements = movements.filter(m => 
+                    m.caseNo.toLowerCase().includes(query) ||
+                    (m.from && m.from.toLowerCase().includes(query)) ||
+                    (m.to && m.to.toLowerCase().includes(query)) ||
+                    m.officer.toLowerCase().includes(query)
+                );
+            }
+            
+            if (typeFilter) {
+                movements = movements.filter(m => m.type === typeFilter);
+            }
+            
+            if (dateFilter) {
+                movements = movements.filter(m => m.date === dateFilter);
+            }
+            
+            displayMovements(movements.reverse());
+        }
+
+        function clearMovementSearch() {
+            document.getElementById('searchMovement').value = '';
+            document.getElementById('filterMovementType').value = '';
+            document.getElementById('filterMovementDate').value = '';
+            loadMovements();
+        }
+
+        function deleteMovement(id) {
+            if (!confirm('⚠️ Are you sure you want to delete this movement record?')) {
+                return;
+            }
+            
+            const movements = getAllMovements();
+            const updatedMovements = movements.filter(m => m.id !== id);
+            saveMovements(updatedMovements);
+            
+            showAlert('✅ Movement record deleted!', 'success');
+            loadMovements();
+        }
+
+        function updateCurrentLocations() {
+            const movements = getAllMovements();
+            const cases = getAllCases();
+            const locationMap = new Map();
+            
+            movements.forEach(m => {
+                const existing = locationMap.get(m.caseNo);
+                if (!existing || new Date(m.createdAt) > new Date(existing.createdAt)) {
+                    locationMap.set(m.caseNo, m);
+                }
+            });
+            
+            const container = document.getElementById('currentLocations');
+            
+            if (locationMap.size === 0) {
+                container.innerHTML = '<p style="margin: 0; color: #856404;">All files are currently in the Criminal Bail Section.</p>';
+                return;
+            }
+            
+            let html = '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 15px; margin-top: 15px;">';
+            
+            locationMap.forEach((movement, caseNo) => {
+                const caseData = cases.find(c => c.caseNo === caseNo);
+                const applicantName = caseData ? caseData.applicantName : 'Unknown';
+                const location = movement.type === 'Outward' ? movement.to : 'Criminal Bail Section';
+                const statusColor = movement.type === 'Outward' ? '#dc3545' : '#28a745';
+                const statusIcon = movement.type === 'Outward' ? '📤' : '📥';
+                
+                html += `
+                    <div class="location-card" style="border-color: ${statusColor};">
+                        <div style="font-weight: 700; color: var(--primary-color); margin-bottom: 6px; font-size: 15px;">${caseNo}</div>
+                        <div style="font-size: 14px; color: #666; margin-bottom: 10px;">${applicantName}</div>
+                        <div style="display: flex; align-items: center; font-size: 13px; margin-bottom: 6px;">
+                            <span style="margin-right: 5px;">${statusIcon}</span>
+                            <strong>Location:</strong>&nbsp;${location}
+                        </div>
+                        <div style="font-size: 13px; margin-bottom: 4px;">
+                            <strong>Officer:</strong> ${movement.officer}
+                        </div>
+                        <div style="font-size: 12px; color: #999; margin-top: 8px;">
+                            Last updated: ${formatDate(movement.date)} ${movement.time}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Officer functions
+        function loadOfficers() {
+            const officers = getAllOfficers();
+            const container = document.getElementById('officerList');
+            
+            if (officers.length === 0) {
+                container.innerHTML = '<p class="no-data">No officers registered yet.</p>';
+                return;
+            }
+
+            container.innerHTML = officers.map(o => `
+                <div class="officer-item">
+                    <div>
+                        <div style="font-weight: 700; margin-bottom: 3px;">${o.name}</div>
+                        <div style="font-size: 12px; color: #666;">${o.designation}</div>
+                        <div style="font-size: 12px; color: #999; margin-top: 2px;">📞 ${o.contact || 'N/A'}</div>
+                    </div>
+                    <button class="action-btn btn-danger" onclick="deleteOfficer(${o.id})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteOfficer(id) {
+            if (!confirm('⚠️ Are you sure you want to delete this officer?')) {
+                return;
+            }
+            
+            const officers = getAllOfficers();
+            const updatedOfficers = officers.filter(o => o.id !== id);
+            saveOfficers(updatedOfficers);
+            
+            showAlert('✅ Officer deleted!', 'success');
+            loadOfficers();
+            populateOfficerSelects();
+            updateOfficerWorkload();
+        }
+
+        function updateOfficerWorkload() {
+            const officers = getAllOfficers();
+            const cases = getAllCases();
+            const movements = getAllMovements();
+            const tbody = document.getElementById('officerWorkloadBody');
+
+            tbody.innerHTML = officers.map(o => {
+                const casesHandled = cases.filter(c => c.receivingOfficer === o.name).length;
+                const filesProcessed = movements.filter(m => m.officer === o.name).length;
+
+                return `
+                    <tr>
+                        <td><strong>${o.name}</strong></td>
+                        <td>${o.designation}</td>
+                        <td>${casesHandled}</td>
+                        <td>${filesProcessed}</td>
+                        <td>${o.contact || 'N/A'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function populateOfficerSelects() {
+            const officers = getAllOfficers();
+            
+            const selects = [
+                document.getElementById('receivingOfficer'),
+                document.getElementById('movementOfficer')
+            ];
+
+            selects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">Select Officer</option>';
+                
+                officers.forEach(o => {
+                    const option = document.createElement('option');
+                    option.value = o.name;
+                    option.textContent = `${o.name} - ${o.designation}`;
+                    select.appendChild(option);
+                });
+
+                if (currentValue) {
+                    select.value = currentValue;
+                }
+            });
+        }
+
+        // Daily report functions
+        function generateDailyReport() {
+            const date = document.getElementById('dailyReportDate').value;
+            
+            if (!date) {
+                showAlert('❌ Please select a date!', 'error');
+                return;
+            }
+
+            const cases = getAllCases().filter(c => c.nextHearing === date);
+            
+            const stats = {
+                total: cases.length,
+                pending: cases.filter(c => c.status === 'Pending').length,
+                granted: cases.filter(c => c.status === 'Granted').length,
+                rejected: cases.filter(c => c.status === 'Rejected').length,
+                urgent: cases.filter(c => c.priority === 'Urgent').length
+            };
+
+            document.getElementById('dailyReportStats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-card-content">
+                        <h3>${stats.total}</h3>
+                        <p>📋 Total Hearings</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="stat-card-content">
+                        <h3>${stats.pending}</h3>
+                        <p>⏳ Pending</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);">
+                    <div class="stat-card-content">
+                        <h3>${stats.urgent}</h3>
+                        <p>🚨 Urgent</p>
+                    </div>
+                </div>
+            `;
+
+            const tbody = document.getElementById('dailyReportTableBody');
+            
+            if (cases.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="no-data">No hearings scheduled for this date.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = cases.map((c, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${c.caseNo}</strong></td>
+                    <td>${c.applicantName}</td>
+                    <td>${c.firNo}</td>
+                    <td>${c.policeStation}</td>
+                    <td>${c.sections}</td>
+                    <td>${c.advocateName || 'N/A'}</td>
+                    <td>${c.bench || 'N/A'}</td>
+                    <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+                    <td><span class="badge badge-${c.priority.toLowerCase()}">${c.priority}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function exportDailyReportToExcel() {
+            const date = document.getElementById('dailyReportDate').value;
+            
+            if (!date) {
+                showAlert('❌ Please generate a report first!', 'error');
+                return;
+            }
+
+            const cases = getAllCases().filter(c => c.nextHearing === date);
+            
+            if (cases.length === 0) {
+                showAlert('❌ No data to export!', 'error');
+                return;
+            }
+
+            const ws_data = [
+                ['ALLAHABAD HIGH COURT - CRIMINAL BAIL SECTION'],
+                ['DAILY DATE FIXED REPORT'],
+                [`Date: ${formatDate(date)}`],
+                [],
+                ['Sr. No.', 'Case No.', 'Applicant Name', 'FIR No.', 'Police Station', 'District', 'Sections', 'Advocate', 'Bench', 'Status', 'Priority', 'Next Hearing']
+            ];
+
+            cases.forEach((c, index) => {
+                ws_data.push([
+                    index + 1,
+                    c.caseNo,
+                    c.applicantName,
+                    c.firNo,
+                    c.policeStation,
+                    c.district,
+                    c.sections,
+                    c.advocateName || 'N/A',
+                    c.bench || 'N/A',
+                    c.status,
+                    c.priority,
+                    c.nextHearing
+                ]);
+            });
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(ws_data);
+            
+            ws['!cols'] = [
+                {wch: 8}, {wch: 18}, {wch: 25}, {wch: 15}, {wch: 20}, 
+                {wch: 15}, {wch: 20}, {wch: 20}, {wch: 25}, {wch: 12}, 
+                {wch: 10}, {wch: 15}
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, "Daily Report");
+            XLSX.writeFile(wb, `Daily_Report_${date}.xlsx`);
+            
+            showAlert('✅ Excel file downloaded successfully!', 'success');
+        }
+
+        // Generate report
+        function generateReport() {
+            const fromDate = document.getElementById('reportFromDate').value;
+            const toDate = document.getElementById('reportToDate').value;
+            
+            let cases = getAllCases();
+            let movements = getAllMovements();
+            
+            if (fromDate) {
+                cases = cases.filter(c => c.filingDate >= fromDate);
+                movements = movements.filter(m => m.date >= fromDate);
+            }
+            
+            if (toDate) {
+                cases = cases.filter(c => c.filingDate <= toDate);
+                movements = movements.filter(m => m.date <= toDate);
+            }
+            
+            const stats = {
+                total: cases.length,
+                pending: cases.filter(c => c.status === 'Pending').length,
+                granted: cases.filter(c => c.status === 'Granted').length,
+                rejected: cases.filter(c => c.status === 'Rejected').length,
+                disposed: cases.filter(c => c.status === 'Disposed').length,
+                urgent: cases.filter(c => c.priority === 'Urgent').length,
+                normal: cases.filter(c => c.priority === 'Normal').length,
+                low: cases.filter(c => c.priority === 'Low').length,
+                totalMovements: movements.length,
+                inward: movements.filter(m => m.type === 'Inward').length,
+                outward: movements.filter(m => m.type === 'Outward').length
+            };
+            
+            document.getElementById('reportStats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-card-content">
+                        <h3>${stats.total}</h3>
+                        <p>📁 Total Cases</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="stat-card-content">
+                        <h3>${stats.pending}</h3>
+                        <p>⏳ Pending</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="stat-card-content">
+                        <h3>${stats.granted}</h3>
+                        <p>✅ Granted</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                    <div class="stat-card-content">
+                        <h3>${stats.rejected}</h3>
+                        <p>❌ Rejected</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);">
+                    <div class="stat-card-content">
+                        <h3>${stats.urgent}</h3>
+                        <p>🚨 Urgent Priority</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">
+                    <div class="stat-card-content">
+                        <h3>${stats.totalMovements}</h3>
+                        <p>📤 File Movements</p>
+                    </div>
+                </div>
+            `;
+            
+            const tbody = document.getElementById('reportTableBody');
+            tbody.innerHTML = `
+                <tr style="background: var(--light-bg); font-weight: 700;">
+                    <td colspan="3">CASE STATUS SUMMARY</td>
+                </tr>
+                <tr>
+                    <td>Pending</td>
+                    <td>${stats.pending}</td>
+                    <td>${((stats.pending / stats.total) * 100 || 0).toFixed(1)}%</td>
+                </tr>
+                <tr>
+                    <td>Granted</td>
+                    <td>${stats.granted}</td>
+                    <td>${((stats.granted / stats.total) * 100 || 0).toFixed(1)}%</td>
+                </tr>
+                <tr>
+                    <td>Rejected</td>
+                    <td>${stats.rejected}</td>
+                    <td>${((stats.rejected / stats.total) * 100 || 0).toFixed(1)}%</td>
+                </tr>
+                <tr>
+                    <td>Disposed</td>
+                    <td>${stats.disposed}</td>
+                    <td>${((stats.disposed / stats.total) * 100 || 0).toFixed(1)}%</td>
+                </tr>
+                <tr style="background: var(--light-bg); font-weight: 700;">
+                    <td colspan="3">PRIORITY DISTRIBUTION</td>
+                </tr>
+                <tr>
+                    <td>🚨 Urgent</td>
+                    <td>${stats.urgent}</td>
+                    <td>${((stats.urgent / stats.total) * 100 || 0).toFixed(1)}%</td>
+                </tr>
+                <tr>
+                    <td>📋 Normal</td>
+                    <td>${stats.normal}</td>
+                    <td>${((stats.normal / stats.total) * 100 || 0).toFixed(1)}%</td>
+                </tr>
+                <tr>
+                    <td>⬇️ Low</td>
+                    <td>${stats.low}</td>
+                    <td>${((stats.low / stats.total) * 100 || 0).toFixed(1)}%</td>
+                </tr>
+                <tr style="background: var(--light-bg); font-weight: 700;">
+                    <td colspan="3">FILE MOVEMENT SUMMARY</td>
+                </tr>
+                <tr>
+                    <td>📥 Inward</td>
+                    <td>${stats.inward}</td>
+                    <td>${((stats.inward / stats.totalMovements) * 100 || 0).toFixed(1)}%</td>
+                </tr>
+                <tr>
+                    <td>📤 Outward</td>
+                    <td>${stats.outward}</td>
+                    <td>${((stats.outward / stats.totalMovements) * 100 || 0).toFixed(1)}%</td>
+                </tr>
+            `;
+        }
+
+        // Export functions
+        function exportToCSV() {
+            const cases = getAllCases();
+            
+            if (cases.length === 0) {
+                alert('No data to export!');
+                return;
+            }
+            
+            let csv = 'Case No,Filing Date,Priority,Applicant Name,Father/Husband,Advocate,FIR No,Police Station,District,Sections,Status,Officer,Next Hearing,Bench,Remarks\n';
+            
+            cases.forEach(c => {
+                csv += `"${c.caseNo}","${c.filingDate}","${c.priority}","${c.applicantName}","${c.applicantFather}","${c.advocateName}","${c.firNo}","${c.policeStation}","${c.district}","${c.sections}","${c.status}","${c.receivingOfficer}","${c.nextHearing}","${c.bench}","${c.remarks}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `criminal_bail_cases_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+
+        function exportToExcel() {
+            const cases = getAllCases();
+            
+            if (cases.length === 0) {
+                alert('No data to export!');
+                return;
+            }
+
+            const ws_data = [
+                ['ALLAHABAD HIGH COURT - CRIMINAL BAIL SECTION'],
+                ['COMPREHENSIVE CASE LIST'],
+                [`Generated on: ${new Date().toLocaleString()}`],
+                [],
+                ['Case No', 'Filing Date', 'Priority', 'Applicant', 'Father/Husband', 'Advocate', 'FIR No', 'PS', 'District', 'Sections', 'Status', 'Officer', 'Next Hearing', 'Bench', 'Remarks']
+            ];
+
+            cases.forEach(c => {
+                ws_data.push([
+                    c.caseNo,
+                    c.filingDate,
+                    c.priority,
+                    c.applicantName,
+                    c.applicantFather || '',
+                    c.advocateName || '',
+                    c.firNo,
+                    c.policeStation,
+                    c.district,
+                    c.sections,
+                    c.status,
+                    c.receivingOfficer || '',
+                    c.nextHearing || '',
+                    c.bench || '',
+                    c.remarks || ''
+                ]);
+            });
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(ws_data);
+            
+            ws['!cols'] = [
+                {wch: 15}, {wch: 12}, {wch: 10}, {wch: 25}, {wch: 20}, 
+                {wch: 20}, {wch: 12}, {wch: 18}, {wch: 15}, {wch: 20}, 
+                {wch: 12}, {wch: 20}, {wch: 12}, {wch: 25}, {wch: 30}
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, "Cases");
+            XLSX.writeFile(wb, `Criminal_Bail_Cases_${new Date().toISOString().split('T')[0]}.xlsx`);
+            
+            showAlert('✅ Excel file downloaded successfully!', 'success');
+        }
+
+        function exportMovementsToExcel() {
+            const movements = getAllMovements();
+            
+            if (movements.length === 0) {
+                alert('No movement data to export!');
+                return;
+            }
+
+            const ws_data = [
+                ['ALLAHABAD HIGH COURT - CRIMINAL BAIL SECTION'],
+                ['FILE MOVEMENT REGISTER'],
+                [`Generated on: ${new Date().toLocaleString()}`],
+                [],
+                ['Date', 'Time', 'Type', 'Case No', 'From/To', 'Officer', 'Purpose']
+            ];
+
+            movements.forEach(m => {
+                const location = m.type === 'Inward' ? m.from : m.to;
+                ws_data.push([
+                    m.date,
+                    m.time,
+                    m.type,
+                    m.caseNo,
+                    location,
+                    m.officer,
+                    m.purpose
+                ]);
+            });
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(ws_data);
+            
+            ws['!cols'] = [
+                {wch: 12}, {wch: 10}, {wch: 10}, {wch: 18}, {wch: 25}, {wch: 20}, {wch: 40}
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, "Movements");
+            XLSX.writeFile(wb, `File_Movements_${new Date().toISOString().split('T')[0]}.xlsx`);
+            
+            showAlert('✅ Excel file downloaded successfully!', 'success');
+        }
+
+        function exportReportToExcel() {
+            const fromDate = document.getElementById('reportFromDate').value;
+            const toDate = document.getElementById('reportToDate').value;
+            
+            let cases = getAllCases();
+            let movements = getAllMovements();
+            
+            if (fromDate) {
+                cases = cases.filter(c => c.filingDate >= fromDate);
+                movements = movements.filter(m => m.date >= fromDate);
+            }
+            
+            if (toDate) {
+                cases = cases.filter(c => c.filingDate <= toDate);
+                movements = movements.filter(m => m.date <= toDate);
+            }
+
+            if (cases.length === 0) {
+                alert('No data to export!');
+                return;
+            }
+
+            // Summary sheet
+            const summary_data = [
+                ['ALLAHABAD HIGH COURT - CRIMINAL BAIL SECTION'],
+                ['STATISTICAL REPORT'],
+                [`Period: ${fromDate || 'All'} to ${toDate || 'All'}`],
+                [`Generated on: ${new Date().toLocaleString()}`],
+                [],
+                ['STATISTICS', 'COUNT', 'PERCENTAGE'],
+                ['Total Cases', cases.length, '100%'],
+                ['Pending', cases.filter(c => c.status === 'Pending').length, ((cases.filter(c => c.status === 'Pending').length / cases.length) * 100).toFixed(1) + '%'],
+                ['Granted', cases.filter(c => c.status === 'Granted').length, ((cases.filter(c => c.status === 'Granted').length / cases.length) * 100).toFixed(1) + '%'],
+                ['Rejected', cases.filter(c => c.status === 'Rejected').length, ((cases.filter(c => c.status === 'Rejected').length / cases.length) * 100).toFixed(1) + '%'],
+                ['Disposed', cases.filter(c => c.status === 'Disposed').length, ((cases.filter(c => c.status === 'Disposed').length / cases.length) * 100).toFixed(1) + '%'],
+                [],
+                ['PRIORITY DISTRIBUTION'],
+                ['Urgent', cases.filter(c => c.priority === 'Urgent').length, ((cases.filter(c => c.priority === 'Urgent').length / cases.length) * 100).toFixed(1) + '%'],
+                ['Normal', cases.filter(c => c.priority === 'Normal').length, ((cases.filter(c => c.priority === 'Normal').length / cases.length) * 100).toFixed(1) + '%'],
+                ['Low', cases.filter(c => c.priority === 'Low').length, ((cases.filter(c => c.priority === 'Low').length / cases.length) * 100).toFixed(1) + '%'],
+                [],
+                ['FILE MOVEMENTS'],
+                ['Total Movements', movements.length, '100%'],
+                ['Inward', movements.filter(m => m.type === 'Inward').length, ((movements.filter(m => m.type === 'Inward').length / movements.length) * 100 || 0).toFixed(1) + '%'],
+                ['Outward', movements.filter(m => m.type === 'Outward').length, ((movements.filter(m => m.type === 'Outward').length / movements.length) * 100 || 0).toFixed(1) + '%']
+            ];
+
+            const wb = XLSX.utils.book_new();
+            const ws_summary = XLSX.utils.aoa_to_sheet(summary_data);
+            ws_summary['!cols'] = [{wch: 25}, {wch: 12}, {wch: 15}];
+            XLSX.utils.book_append_sheet(wb, ws_summary, "Summary");
+
+            // Cases sheet
+            const cases_data = [
+                ['Case No', 'Filing Date', 'Priority', 'Applicant', 'FIR No', 'PS', 'District', 'Sections', 'Status', 'Officer', 'Next Hearing', 'Bench']
+            ];
+
+            cases.forEach(c => {
+                cases_data.push([
+                    c.caseNo,
+                    c.filingDate,
+                    c.priority,
+                    c.applicantName,
+                    c.firNo,
+                    c.policeStation,
+                    c.district,
+                    c.sections,
+                    c.status,
+                    c.receivingOfficer || '',
+                    c.nextHearing || '',
+                    c.bench || ''
+                ]);
+            });
+
+            const ws_cases = XLSX.utils.aoa_to_sheet(cases_data);
+            ws_cases['!cols'] = [
+                {wch: 15}, {wch: 12}, {wch: 10}, {wch: 25}, {wch: 12}, 
+                {wch: 18}, {wch: 15}, {wch: 20}, {wch: 12}, {wch: 20}, 
+                {wch: 12}, {wch: 25}
+            ];
+            XLSX.utils.book_append_sheet(wb, ws_cases, "Cases");
+
+            XLSX.writeFile(wb, `Report_${fromDate || 'all'}_to_${toDate || 'all'}.xlsx`);
+            
+            showAlert('✅ Report exported to Excel successfully!', 'success');
+        }
+
+        function printTable() {
+            window.print();
+        }
+
+        // Utility functions
+        function setCurrentDateTime() {
+            const now = new Date();
+            document.getElementById('movementDate').valueAsDate = now;
+            document.getElementById('movementTime').value = now.toTimeString().slice(0, 5);
+        }
+
+        // Notice & Compliance Functions
+        function loadNoticeCompliance() {
+            const cases = getAllCases();
+            
+            // Update stats
+            const noticeServed = cases.filter(c => c.noticeServed === 'Yes').length;
+            const noticePending = cases.filter(c => c.noticeServed === 'Pending' || c.noticeServed === 'No').length;
+            const complianceCompleted = cases.filter(c => c.complianceStatus === 'Completed').length;
+            const compliancePending = cases.filter(c => c.complianceStatus === 'Pending').length;
+            const affidavitsFiled = cases.filter(c => c.affidavitFiled === 'Yes').length;
+
+            document.getElementById('noticeStats').innerHTML = `
+                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="stat-card-content">
+                        <h3>${noticeServed}</h3>
+                        <p>📨 Notices Served</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);">
+                    <div class="stat-card-content">
+                        <h3>${noticePending}</h3>
+                        <p>⏳ Notices Pending</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                    <div class="stat-card-content">
+                        <h3>${complianceCompleted}</h3>
+                        <p>✅ Compliance Done</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                    <div class="stat-card-content">
+                        <h3>${compliancePending}</h3>
+                        <p>⏰ Compliance Pending</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="stat-card-content">
+                        <h3>${affidavitsFiled}</h3>
+                        <p>📄 Affidavits Filed</p>
+                    </div>
+                </div>
+            `;
+
+            displayNoticeCompliance(cases);
+            displayAffidavitTracker(cases);
+            displayPendingCompliance(cases);
+        }
+
+        function displayNoticeCompliance(cases) {
+            const tbody = document.getElementById('noticeComplianceBody');
+            
+            if (cases.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="no-data">No cases found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = cases.map(c => `
+                <tr>
+                    <td><strong>${c.caseNo}</strong></td>
+                    <td>${c.applicantName}</td>
+                    <td><span class="badge badge-${c.noticeServed === 'Yes' ? 'granted' : c.noticeServed === 'Pending' ? 'pending' : 'rejected'}">${c.noticeServed || 'No'}</span></td>
+                    <td>${c.noticeServedDate ? formatDate(c.noticeServedDate) : 'N/A'}</td>
+                    <td>${c.noticeMode || 'N/A'}</td>
+                    <td><span class="badge badge-${c.complianceStatus === 'Completed' ? 'granted' : c.complianceStatus === 'Pending' ? 'pending' : 'normal'}">${c.complianceStatus || 'N/A'}</span></td>
+                    <td>${c.complianceDate ? formatDate(c.complianceDate) : 'N/A'}</td>
+                    <td><span class="badge badge-${c.affidavitFiled === 'Yes' ? 'granted' : 'rejected'}">${c.affidavitFiled || 'No'}</span></td>
+                    <td>
+                        <button class="action-btn btn-info" onclick="viewCase(${c.id})">👁️ View</button>
+                        <button class="action-btn btn-primary" onclick="quickEmail(${c.id}, 'notice')">✉️ Email</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function displayAffidavitTracker(cases) {
+            const tbody = document.getElementById('affidavitTrackerBody');
+            const casesWithAffidavits = cases.filter(c => c.affidavitFiled === 'Yes' || c.affidavitDate);
+            
+            if (casesWithAffidavits.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data">No affidavits filed yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = casesWithAffidavits.map(c => `
+                <tr>
+                    <td><strong>${c.caseNo}</strong></td>
+                    <td>${c.applicantName}</td>
+                    <td><span class="badge badge-${c.affidavitFiled === 'Yes' ? 'granted' : 'rejected'}">${c.affidavitFiled || 'No'}</span></td>
+                    <td>${c.affidavitDate ? formatDate(c.affidavitDate) : 'N/A'}</td>
+                    <td>${c.affidavitCount || '0'}</td>
+                    <td>${c.affidavitDetails ? c.affidavitDetails.substring(0, 50) + '...' : 'N/A'}</td>
+                    <td>
+                        <button class="action-btn btn-info" onclick="viewCase(${c.id})">👁️ View</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function displayPendingCompliance(cases) {
+            const tbody = document.getElementById('pendingComplianceBody');
+            const pendingCases = cases.filter(c => c.complianceStatus === 'Pending' || c.complianceStatus === 'Partial');
+            
+            if (pendingCases.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">No pending compliance.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = pendingCases.map(c => `
+                <tr>
+                    <td><strong>${c.caseNo}</strong></td>
+                    <td>${c.applicantName}</td>
+                    <td><span class="badge badge-${c.complianceStatus === 'Pending' ? 'pending' : 'warning'}">${c.complianceStatus}</span></td>
+                    <td>${c.complianceDetails ? c.complianceDetails.substring(0, 60) + '...' : 'N/A'}</td>
+                    <td>${c.nextHearing ? formatDate(c.nextHearing) : 'N/A'}</td>
+                    <td>
+                        <button class="action-btn btn-primary" onclick="quickEmail(${c.id}, 'compliance')">📧 Send Reminder</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function searchNoticeCompliance() {
+            const query = document.getElementById('searchNotice').value.toLowerCase();
+            const noticeFilter = document.getElementById('filterNoticeStatus').value;
+            const complianceFilter = document.getElementById('filterComplianceStatus').value;
+            
+            let cases = getAllCases();
+            
+            if (query) {
+                cases = cases.filter(c => 
+                    c.caseNo.toLowerCase().includes(query) ||
+                    c.applicantName.toLowerCase().includes(query)
+                );
+            }
+            
+            if (noticeFilter) {
+                cases = cases.filter(c => c.noticeServed === noticeFilter);
+            }
+
+            if (complianceFilter) {
+                cases = cases.filter(c => c.complianceStatus === complianceFilter);
+            }
+            
+            displayNoticeCompliance(cases);
+        }
+
+        function clearNoticeSearch() {
+            document.getElementById('searchNotice').value = '';
+            document.getElementById('filterNoticeStatus').value = '';
+            document.getElementById('filterComplianceStatus').value = '';
+            loadNoticeCompliance();
+        }
+
+        function exportNoticeComplianceToExcel() {
+            const cases = getAllCases();
+            
+            if (cases.length === 0) {
+                alert('No data to export!');
+                return;
+            }
+
+            const ws_data = [
+                ['ALLAHABAD HIGH COURT - CRIMINAL BAIL SECTION'],
+                ['NOTICE & COMPLIANCE REPORT'],
+                [`Generated on: ${new Date().toLocaleString()}`],
+                [],
+                ['Case No', 'Applicant', 'Notice Served', 'Notice Date', 'Notice Mode', 'Compliance Status', 'Compliance Date', 'Affidavit Filed', 'Affidavit Date', 'Affidavit Count']
+            ];
+
+            cases.forEach(c => {
+                ws_data.push([
+                    c.caseNo,
+                    c.applicantName,
+                    c.noticeServed || 'No',
+                    c.noticeServedDate || '',
+                    c.noticeMode || '',
+                    c.complianceStatus || 'Not Required',
+                    c.complianceDate || '',
+                    c.affidavitFiled || 'No',
+                    c.affidavitDate || '',
+                    c.affidavitCount || '0'
+                ]);
+            });
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(ws_data);
+            
+            ws['!cols'] = [
+                {wch: 15}, {wch: 25}, {wch: 12}, {wch: 12}, {wch: 15}, 
+                {wch: 15}, {wch: 12}, {wch: 12}, {wch: 12}, {wch: 12}
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, "Notice & Compliance");
+            XLSX.writeFile(wb, `Notice_Compliance_${new Date().toISOString().split('T')[0]}.xlsx`);
+            
+            showAlert('✅ Excel file downloaded successfully!', 'success');
+        }
+
+        // Email Functions
+        function initEmailLog() {
+            if (!localStorage.getItem('emailLog')) {
+                localStorage.setItem('emailLog', JSON.stringify([]));
+            }
+        }
+
+        function getEmailLog() {
+            initEmailLog();
+            return JSON.parse(localStorage.getItem('emailLog') || '[]');
+        }
+
+        function saveEmailLog(log) {
+            localStorage.setItem('emailLog', JSON.stringify(log));
+        }
+
+        function loadEmailCenter() {
+            populateEmailCaseSelect();
+            loadEmailLog();
+        }
+
+        function populateEmailCaseSelect() {
+            const cases = getAllCases();
+            const select = document.getElementById('emailCaseSelect');
+            
+            select.innerHTML = '<option value="">Select Case</option>';
+            
+            cases.forEach(c => {
+                const option = document.createElement('option');
+                option.value = c.id;
+                option.textContent = `${c.caseNo} - ${c.applicantName}`;
+                select.appendChild(option);
+            });
+        }
+
+        function populateEmailTemplate() {
+            const caseId = document.getElementById('emailCaseSelect').value;
+            if (!caseId) return;
+
+            const cases = getAllCases();
+            const caseData = cases.find(c => c.id == caseId);
+            
+            if (caseData && caseData.notificationEmail) {
+                document.getElementById('emailTo').value = caseData.notificationEmail;
+            }
+        }
+
+        function loadEmailTemplate() {
+            const template = document.getElementById('emailTemplate').value;
+            const caseId = document.getElementById('emailCaseSelect').value;
+            
+            if (!caseId) {
+                showAlert('❌ Please select a case first!', 'error');
+                document.getElementById('emailTemplate').value = '';
+                return;
+            }
+
+            const cases = getAllCases();
+            const caseData = cases.find(c => c.id == caseId);
+            
+            if (!caseData) return;
+
+            let subject = '';
+            let body = '';
+
+            switch(template) {
+                case 'hearing_reminder':
+                    subject = `Hearing Reminder - Case ${caseData.caseNo}`;
+                    body = `Dear ${caseData.advocateName || 'Sir/Madam'},
+
+This is to remind you that the hearing for the following case is scheduled:
+
+Case Number: ${caseData.caseNo}
+Applicant: ${caseData.applicantName}
+Next Hearing Date: ${caseData.nextHearing ? formatDate(caseData.nextHearing) : 'Not scheduled'}
+Bench: ${caseData.bench || 'To be assigned'}
+
+Please ensure your presence in the court on the scheduled date.
+
+Regards,
+Criminal Bail Section
+Allahabad High Court`;
+                    break;
+
+                case 'notice_served':
+                    subject = `Notice Served - Case ${caseData.caseNo}`;
+                    body = `Dear ${caseData.advocateName || 'Sir/Madam'},
+
+This is to inform you that notice has been served in the following case:
+
+Case Number: ${caseData.caseNo}
+Applicant: ${caseData.applicantName}
+Notice Served Date: ${caseData.noticeServedDate ? formatDate(caseData.noticeServedDate) : 'Today'}
+Mode of Service: ${caseData.noticeMode || 'Not specified'}
+
+Please take necessary action accordingly.
+
+Regards,
+Criminal Bail Section
+Allahabad High Court`;
+                    break;
+
+                case 'compliance_reminder':
+                    subject = `Compliance Reminder - Case ${caseData.caseNo}`;
+                    body = `Dear ${caseData.advocateName || 'Sir/Madam'},
+
+This is to remind you regarding the pending compliance in the following case:
+
+Case Number: ${caseData.caseNo}
+Applicant: ${caseData.applicantName}
+Compliance Status: ${caseData.complianceStatus || 'Pending'}
+Compliance Details: ${caseData.complianceDetails || 'Please check case records'}
+
+Kindly ensure compliance is completed at the earliest.
+
+Regards,
+Criminal Bail Section
+Allahabad High Court`;
+                    break;
+
+                case 'case_update':
+                    subject = `Case Status Update - ${caseData.caseNo}`;
+                    body = `Dear ${caseData.advocateName || 'Sir/Madam'},
+
+We are writing to update you on the status of the following case:
+
+Case Number: ${caseData.caseNo}
+Applicant: ${caseData.applicantName}
+Current Status: ${caseData.status}
+Next Hearing: ${caseData.nextHearing ? formatDate(caseData.nextHearing) : 'Not scheduled'}
+
+For any queries, please contact the Criminal Bail Section.
+
+Regards,
+Criminal Bail Section
+Allahabad High Court`;
+                    break;
+
+                case 'affidavit_reminder':
+                    subject = `Affidavit Filing Reminder - Case ${caseData.caseNo}`;
+                    body = `Dear ${caseData.advocateName || 'Sir/Madam'},
+
+This is to remind you regarding the affidavit filing in the following case:
+
+Case Number: ${caseData.caseNo}
+Applicant: ${caseData.applicantName}
+Affidavit Status: ${caseData.affidavitFiled === 'Yes' ? 'Filed' : 'Pending'}
+
+Please ensure the affidavit is filed before the next hearing date: ${caseData.nextHearing ? formatDate(caseData.nextHearing) : 'As scheduled'}
+
+Regards,
+Criminal Bail Section
+Allahabad High Court`;
+                    break;
+            }
+
+            document.getElementById('emailSubject').value = subject;
+            document.getElementById('emailBody').value = body;
+        }
+
+        function quickEmail(caseId, type) {
+            // Switch to email tab and pre-populate
+            switchTab('email');
+            
+            setTimeout(() => {
+                document.getElementById('emailCaseSelect').value = caseId;
+                populateEmailTemplate();
+                
+                if (type === 'compliance') {
+                    document.getElementById('emailTemplate').value = 'compliance_reminder';
+                } else if (type === 'notice') {
+                    document.getElementById('emailTemplate').value = 'notice_served';
+                }
+                
+                loadEmailTemplate();
+            }, 100);
+        }
+
+        function previewEmail() {
+            const to = document.getElementById('emailTo').value;
+            const subject = document.getElementById('emailSubject').value;
+            const body = document.getElementById('emailBody').value;
+            
+            if (!to || !subject || !body) {
+                showAlert('❌ Please fill in all required fields!', 'error');
+                return;
+            }
+
+            const preview = `
+To: ${to}
+CC: ${document.getElementById('emailCC').value || 'None'}
+Subject: ${subject}
+
+${body}
+            `;
+
+            alert(preview);
+        }
+
+        function sendEmail() {
+            const caseId = document.getElementById('emailCaseSelect').value;
+            const to = document.getElementById('emailTo').value;
+            const cc = document.getElementById('emailCC').value;
+            const subject = document.getElementById('emailSubject').value;
+            const body = document.getElementById('emailBody').value;
+            
+            if (!to || !subject || !body) {
+                showAlert('❌ Please fill in all required fields!', 'error');
+                return;
+            }
+
+            // Get case details
+            const cases = getAllCases();
+            const caseData = cases.find(c => c.id == caseId);
+
+            // Create mailto link
+            let mailtoLink = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            
+            if (cc) {
+                mailtoLink += `&cc=${encodeURIComponent(cc)}`;
+            }
+
+            // Log the email
+            const emailLog = getEmailLog();
+            emailLog.push({
+                id: Date.now(),
+                caseNo: caseData ? caseData.caseNo : 'N/A',
+                to: to,
+                cc: cc,
+                subject: subject,
+                body: body,
+                type: document.getElementById('emailTemplate').value || 'Custom',
+                read: false,
+                sentAt: new Date().toISOString()
+            });
+            saveEmailLog(emailLog);
+
+            // Open email client
+            window.location.href = mailtoLink;
+
+            showAlert('✅ Email client opened! Email logged.', 'success');
+            loadEmailLog();
+            
+            // Reset form
+            document.getElementById('emailForm').reset();
+        }
+
+        function sendHearingReminders() {
+            const cases = getAllCases();
+            const today = new Date();
+            const threeDaysLater = new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000);
+            
+            const upcomingCases = cases.filter(c => {
+                if (!c.nextHearing || !c.notificationEmail) return false;
+                const hearingDate = new Date(c.nextHearing);
+                return hearingDate >= today && hearingDate <= threeDaysLater;
+            });
+
+            if (upcomingCases.length === 0) {
+                showAlert('ℹ️ No cases with hearings in next 3 days or email addresses!', 'error');
+                return;
+            }
+
+            let emailList = upcomingCases.map(c => c.notificationEmail).join(';');
+            let subject = 'Hearing Reminder - Allahabad High Court';
+            let body = `Dear Advocates,\n\nThis is a reminder for hearings scheduled in the next 3 days:\n\n`;
+            
+            upcomingCases.forEach((c, index) => {
+                body += `${index + 1}. ${c.caseNo} - ${c.applicantName} - ${formatDate(c.nextHearing)}\n`;
+            });
+
+            body += `\n\nRegards,\nCriminal Bail Section\nAllahabad High Court`;
+
+            window.location.href = `mailto:${emailList}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            
+            showAlert(`✅ Email client opened for ${upcomingCases.length} cases!`, 'success');
+        }
+
+        function sendComplianceReminders() {
+            const cases = getAllCases();
+            const pendingCases = cases.filter(c => 
+                (c.complianceStatus === 'Pending' || c.complianceStatus === 'Partial') && c.notificationEmail
+            );
+
+            if (pendingCases.length === 0) {
+                showAlert('ℹ️ No pending compliance cases with email addresses!', 'error');
+                return;
+            }
+
+            let emailList = pendingCases.map(c => c.notificationEmail).join(';');
+            let subject = 'Compliance Reminder - Allahabad High Court';
+            let body = `Dear Advocates,\n\nThis is a reminder for pending compliance:\n\n`;
+            
+            pendingCases.forEach((c, index) => {
+                body += `${index + 1}. ${c.caseNo} - ${c.applicantName} - Status: ${c.complianceStatus}\n`;
+            });
+
+            body += `\n\nPlease ensure compliance is completed.\n\nRegards,\nCriminal Bail Section\nAllahabad High Court`;
+
+            window.location.href = `mailto:${emailList}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            
+            showAlert(`✅ Email client opened for ${pendingCases.length} cases!`, 'success');
+        }
+
+        function sendAffidavitReminders() {
+            const cases = getAllCases();
+            const pendingAffidavits = cases.filter(c => 
+                c.affidavitFiled === 'No' && c.notificationEmail && c.status === 'Pending'
+            );
+
+            if (pendingAffidavits.length === 0) {
+                showAlert('ℹ️ No pending affidavit cases with email addresses!', 'error');
+                return;
+            }
+
+            let emailList = pendingAffidavits.map(c => c.notificationEmail).join(';');
+            let subject = 'Affidavit Filing Reminder - Allahabad High Court';
+            let body = `Dear Advocates,\n\nThis is a reminder for pending affidavit filings:\n\n`;
+            
+            pendingAffidavits.forEach((c, index) => {
+                body += `${index + 1}. ${c.caseNo} - ${c.applicantName}\n`;
+            });
+
+            body += `\n\nPlease ensure affidavits are filed before the hearing date.\n\nRegards,\nCriminal Bail Section\nAllahabad High Court`;
+
+            window.location.href = `mailto:${emailList}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            
+            showAlert(`✅ Email client opened for ${pendingAffidavits.length} cases!`, 'success');
+        }
+
+        function loadEmailLog() {
+            const emailLog = getEmailLog().reverse();
+            const tbody = document.getElementById('emailLogBody');
+            
+            if (emailLog.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">No emails sent yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = emailLog.map(e => `
+                <tr>
+                    <td>${formatDateTime(e.sentAt)}</td>
+                    <td><strong>${e.caseNo}</strong></td>
+                    <td>${e.to}</td>
+                    <td>${e.subject.substring(0, 50)}${e.subject.length > 50 ? '...' : ''}</td>
+                    <td><span class="badge badge-info">${e.type}</span></td>
+                    <td>
+                        <button class="action-btn btn-danger" onclick="deleteEmailLog(${e.id})">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteEmailLog(id) {
+            if (!confirm('Delete this email log entry?')) return;
+            
+            const emailLog = getEmailLog();
+            const updated = emailLog.filter(e => e.id !== id);
+            saveEmailLog(updated);
+            loadEmailLog();
+            showAlert('✅ Email log deleted!', 'success');
+        }
+
+
+// Email Inbox Functions - Insert these after deleteEmailLog function
+function loadInbox() {
+    const emailLog = getEmailLog();
+    const totalEmails = emailLog.length;
+    const today = new Date().toDateString();
+    const todayEmails = emailLog.filter(e => new Date(e.sentAt).toDateString() === today).length;
+    const thisWeek = emailLog.filter(e => {
+        const emailDate = new Date(e.sentAt);
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+        return emailDate >= weekAgo;
+    }).length;
+
+    document.getElementById('emailStats').innerHTML = `
+        <div class="stat-card">
+            <div class="stat-card-content">
+                <h3>${totalEmails}</h3>
+                <p>📧 Total Emails</p>
+            </div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <div class="stat-card-content">
+                <h3>${todayEmails}</h3>
+                <p>📅 Today</p>
+            </div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <div class="stat-card-content">
+                <h3>${thisWeek}</h3>
+                <p>📊 This Week</p>
+            </div>
+        </div>
+    `;
+
+    displayInboxEmails(emailLog);
+}
+
+function displayInboxEmails(emails) {
+    const tbody = document.getElementById('inboxTableBody');
+    if (emails.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="no-data">No emails found.</td></tr>';
+        return;
+    }
+
+    const reversedEmails = [...emails].reverse();
+    tbody.innerHTML = reversedEmails.map(e => `
+        <tr style="${e.read ? '' : 'background: #f0f8ff; font-weight: 600;'}">
+            <td><input type="checkbox" class="email-checkbox" data-id="${e.id}"></td>
+            <td><strong>${formatDate(e.sentAt.split('T')[0])}</strong><br><small>${new Date(e.sentAt).toLocaleTimeString()}</small></td>
+            <td><strong>${e.caseNo}</strong></td>
+            <td>${e.to}</td>
+            <td>${e.cc || '-'}</td>
+            <td>${e.subject.substring(0, 50)}${e.subject.length > 50 ? '...' : ''}</td>
+            <td><span class="badge badge-info">${e.type}</span></td>
+            <td><span class="badge badge-${e.read ? 'granted' : 'pending'}">${e.read ? 'Read' : 'Unread'}</span></td>
+            <td>
+                <div class="action-buttons">
+                    <button class="action-btn btn-info" onclick="viewEmailDetail(${e.id})">👁️</button>
+                    <button class="action-btn btn-danger" onclick="deleteSingleEmail(${e.id})">🗑️</button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function viewEmailDetail(emailId) {
+    const emailLog = getEmailLog();
+    const email = emailLog.find(e => e.id === emailId);
+    if (!email) return;
+    currentEmailId = emailId;
+    email.read = true;
+    saveEmailLog(emailLog);
+    loadInbox();
+    const cases = getAllCases();
+    const caseData = cases.find(c => c.caseNo === email.caseNo);
+    document.getElementById('emailDetailContent').innerHTML = `
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+            <div class="detail-row"><div class="detail-label">From:</div><div class="detail-value"><strong>Criminal Bail Section</strong></div></div>
+            <div class="detail-row"><div class="detail-label">To:</div><div class="detail-value">${email.to}</div></div>
+            ${email.cc ? `<div class="detail-row"><div class="detail-label">CC:</div><div class="detail-value">${email.cc}</div></div>` : ''}
+            <div class="detail-row"><div class="detail-label">Subject:</div><div class="detail-value"><strong>${email.subject}</strong></div></div>
+            <div class="detail-row"><div class="detail-label">Date:</div><div class="detail-value">${formatDateTime(email.sentAt)}</div></div>
+            <div class="detail-row"><div class="detail-label">Case No:</div><div class="detail-value"><strong>${email.caseNo}</strong></div></div>
+            ${caseData ? `<div class="detail-row"><div class="detail-label">Applicant:</div><div class="detail-value">${caseData.applicantName}</div></div>` : ''}
+        </div>
+        <div style="background: white; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
+            <h4 style="color: var(--primary-color); margin-bottom: 15px;">Email Body:</h4>
+            <div style="white-space: pre-wrap; line-height: 1.8;">${email.body || 'No content'}</div>
+        </div>
+    `;
+    document.getElementById('emailDetailModal').classList.add('show');
+}
+
+function closeEmailDetail() {
+    document.getElementById('emailDetailModal').classList.remove('show');
+    currentEmailId = null;
+}
+
+function replyToEmail() {
+    const emailLog = getEmailLog();
+    const email = emailLog.find(e => e.id === currentEmailId);
+    if (!email) return;
+    closeEmailDetail();
+    switchTab('email');
+    setTimeout(() => {
+        const cases = getAllCases();
+        const caseData = cases.find(c => c.caseNo === email.caseNo);
+        if (caseData) {
+            document.getElementById('emailCaseSelect').value = caseData.id;
+            populateEmailTemplate();
+        }
+        document.getElementById('emailTo').value = email.to;
+        document.getElementById('emailSubject').value = 'Re: ' + email.subject;
+        document.getElementById('emailBody').value = '\n\n--- Original ---\n' + (email.body || '');
+    }, 100);
+}
+
+function forwardEmail() {
+    const emailLog = getEmailLog();
+    const email = emailLog.find(e => e.id === currentEmailId);
+    if (!email) return;
+    closeEmailDetail();
+    switchTab('email');
+    setTimeout(() => {
+        document.getElementById('emailSubject').value = 'Fwd: ' + email.subject;
+        document.getElementById('emailBody').value = '\n\n--- Forwarded ---\n' + (email.body || '');
+    }, 100);
+}
+
+function searchInbox() {
+    const query = document.getElementById('searchInbox').value.toLowerCase();
+    const typeFilter = document.getElementById('filterEmailType').value;
+    const dateFilter = document.getElementById('filterEmailDate').value;
+    let emails = getEmailLog();
+    if (query) emails = emails.filter(e => 
+        e.caseNo.toLowerCase().includes(query) ||
+        e.to.toLowerCase().includes(query) ||
+        e.subject.toLowerCase().includes(query)
+    );
+    if (typeFilter) emails = emails.filter(e => e.type === typeFilter);
+    if (dateFilter) emails = emails.filter(e => e.sentAt.split('T')[0] === dateFilter);
+    displayInboxEmails(emails);
+}
+
+function clearInboxSearch() {
+    document.getElementById('searchInbox').value = '';
+    document.getElementById('filterEmailType').value = '';
+    document.getElementById('filterEmailDate').value = '';
+    loadInbox();
+}
+
+function refreshInbox() {
+    loadInbox();
+    showAlert('✅ Inbox refreshed!', 'success');
+}
+
+function toggleSelectAll() {
+    const selectAll = document.getElementById('selectAllEmails').checked;
+    document.querySelectorAll('.email-checkbox').forEach(cb => cb.checked = selectAll);
+}
+
+function deleteSelectedEmails() {
+    const selected = document.querySelectorAll('.email-checkbox:checked');
+    if (selected.length === 0) {
+        showAlert('❌ Select emails to delete!', 'error');
+        return;
+    }
+    if (!confirm(`Delete ${selected.length} email(s)?`)) return;
+    const emailLog = getEmailLog();
+    const ids = Array.from(selected).map(cb => parseInt(cb.dataset.id));
+    saveEmailLog(emailLog.filter(e => !ids.includes(e.id)));
+    loadInbox();
+    showAlert(`✅ ${ids.length} email(s) deleted!`, 'success');
+}
+
+function deleteSingleEmail(id) {
+    if (!confirm('Delete this email?')) return;
+    const emailLog = getEmailLog();
+    saveEmailLog(emailLog.filter(e => e.id !== id));
+    loadInbox();
+    showAlert('✅ Email deleted!', 'success');
+}
+
+function markAsRead() {
+    const selected = document.querySelectorAll('.email-checkbox:checked');
+    if (selected.length === 0) {
+        showAlert('❌ Select emails to mark as read!', 'error');
+        return;
+    }
+    const emailLog = getEmailLog();
+    const ids = Array.from(selected).map(cb => parseInt(cb.dataset.id));
+    emailLog.forEach(e => { if (ids.includes(e.id)) e.read = true; });
+    saveEmailLog(emailLog);
+    loadInbox();
+    showAlert(`✅ ${ids.length} email(s) marked as read!`, 'success');
+}
+
+function exportEmailsToExcel() {
+    const emails = getEmailLog();
+    if (emails.length === 0) { alert('No emails!'); return; }
+    const ws_data = [['ALLAHABAD HIGH COURT - EMAIL LOG'], [`Generated: ${new Date().toLocaleString()}`], [],
+        ['Date', 'Time', 'Case', 'To', 'CC', 'Subject', 'Type', 'Status']];
+    emails.forEach(e => {
+        const date = new Date(e.sentAt);
+        ws_data.push([date.toLocaleDateString(), date.toLocaleTimeString(), e.caseNo, e.to, e.cc || '', e.subject, e.type, e.read ? 'Read' : 'Unread']);
+    });
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(ws_data);
+    ws['!cols'] = [{wch: 12}, {wch: 10}, {wch: 15}, {wch: 30}, {wch: 30}, {wch: 50}, {wch: 15}, {wch: 10}];
+    XLSX.utils.book_append_sheet(wb, ws, "Emails");
+    XLSX.writeFile(wb, `Emails_${new Date().toISOString().split('T')[0]}.xlsx`);
+    showAlert('✅ Exported to Excel!', 'success');
+}
+        // Utility functions
+        function setCurrentDateTime() {
+            const now = new Date();
+            document.getElementById('movementDate').valueAsDate = now;
+            document.getElementById('movementTime').value = now.toTimeString().slice(0, 5);
+        }
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.className = `alert alert-${type} show`;
+            alert.innerHTML = `<span style="font-size: 18px;">${type === 'success' ? '✅' : '❌'}</span><span>${message}</span>`;
+            
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 3500);
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function formatDateTime(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleString('en-IN', { 
+                day: '2-digit', 
+                month: 'short', 
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            // Check authentication
+            if (!checkAuth()) {
+                return;
+            }
+
+            initDB();
+            updateDashboard();
+            populateOfficerSelects();
+            
+            // Set current date
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+            
+            // Set today's date as default
+            document.getElementById('filingDate').valueAsDate = new Date();
+            setCurrentDateTime();
+        };
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeModal();
+            }
+        };
+    </script>
+</body>
+</html>
